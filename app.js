@@ -10,10 +10,17 @@
   const audioStatus = document.querySelector('#audio-status');
   let audioStarted = false;
   soundButton.hidden = false;
+  const letterSoundButton = soundButton.cloneNode(true);
+  letterSoundButton.removeAttribute('id');
+  letterSoundButton.classList.add('letter-sound');
+  document.querySelector('.letter-paper').prepend(letterSoundButton);
+  const soundButtons = [soundButton, letterSoundButton];
   song.volume = .55;
   function syncSound() {
-    soundButton.setAttribute('aria-pressed', String(!song.paused));
-    soundButton.setAttribute('aria-label', song.paused ? 'Play music' : 'Pause music');
+    soundButtons.forEach(button => {
+      button.setAttribute('aria-pressed', String(!song.paused));
+      button.setAttribute('aria-label', song.paused ? 'Play music' : 'Pause music');
+    });
   }
   function playSong() {
     if (!audioStarted) { song.currentTime = 20; audioStarted = true; }
@@ -25,7 +32,7 @@
   song.addEventListener('play', syncSound);
   song.addEventListener('pause', syncSound);
   song.addEventListener('ended', () => { song.currentTime = 20; playSong(); });
-  soundButton.addEventListener('click', () => { if (song.paused) playSong(); else song.pause(); });
+  soundButtons.forEach(button => button.addEventListener('click', () => { if (song.paused) playSong(); else song.pause(); }));
   const ctx = canvas.getContext('2d');
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = motionPreference.matches;
